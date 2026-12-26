@@ -162,7 +162,7 @@ function experienceHtml() {
 }
 
 function resumeSection() {
-  return `<h2>Résumé</h2><p>Everything above on one page.</p>
+  return `<h2>Résumé</h2><p>The short version, on one page.</p>
     <div class="actions"><a class="button main" href="./${person.resumePdf}" download>Download PDF</a><a class="button" href="./resume.html">Read it in the browser</a></div>`;
 }
 

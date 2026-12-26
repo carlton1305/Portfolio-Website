@@ -221,6 +221,7 @@ export const projects = [
   },
 ];
 
+// notOnResume: shown on the site but left off the résumé page
 export const experience = [
   {
     org: 'iEye',
@@ -233,6 +234,17 @@ export const experience = [
       'Coordinated with a team of 3 developers in Git, managing branches and resolving merge conflicts.',
     ],
     project: 'ieye',
+  },
+  {
+    org: 'GILA Langara, Vancouver',
+    role: 'Event coordinator',
+    when: 'Sep 2023 to Aug 2024',
+    notOnResume: true,
+    points: [
+      'Collected and organized event data from participants, volunteers and staff for internal reporting.',
+      'Coordinated timelines and logistics across several events at once and kept everyone told of changes.',
+      'Worked between teams and departments to fix problems quickly so events ran on time.',
+    ],
   },
 ];
 
