@@ -28,6 +28,7 @@ export const skills = [
 // kind: 'data' | 'web' | 'game'
 // chart: name of a drawing in src/os/charts.js
 // didTitle: heading above the did list, if not "What I did"
+// site: live address, if the project is online
 // repo: leave out for private repositories
 export const projects = [
   {
@@ -185,6 +186,7 @@ export const projects = [
       { src: 'img/paperfolio-stock.webp', w: 1500, h: 1000, alt: 'Paperfolio stock page with a six-month price chart, moving averages and a form to buy or sell', caption: 'A stock page in sample mode, with a made-up company' },
       { src: 'img/paperfolio-compare.webp', w: 1500, h: 1000, alt: 'Paperfolio compare page with one-year returns for two stocks on one chart', caption: 'Comparing two made-up companies over a year' },
     ],
+    site: 'https://paperfolio-alpha.vercel.app/',
     repo: 'https://github.com/carlton1305/paperfolio',
   },
   {
