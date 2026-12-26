@@ -18,16 +18,14 @@ export const about = [
 ];
 
 export const skills = [
-  ['Languages', 'Python, R, SQL, Java, PHP, JavaScript'],
-  ['Data engineering', 'Mage AI, BigQuery, Google Cloud Storage, Compute Engine'],
-  ['Modelling', 'scikit-learn, TensorFlow/Keras, regression, causal inference'],
-  ['Analysis', 'pandas, NumPy, Tableau, Jupyter'],
-  ['Web', 'PHP, MySQL, HTML, CSS, Git'],
+  ['Languages', 'Python, R, SQL, JavaScript, PHP, Java, HTML/CSS'],
+  ['Statistics and machine learning', 'Regression, causal inference, scikit-learn, TensorFlow/Keras, pandas, NumPy'],
+  ['Data engineering and BI', 'ETL, Mage AI, BigQuery, Google Cloud Storage, Compute Engine, Tableau'],
+  ['Web and databases', 'Node.js, MySQL, PostgreSQL, Git, Vercel'],
 ];
 
 // kind: 'data' | 'web' | 'game'
 // chart: name of a drawing in src/os/charts.js
-// didTitle: heading above the did list, if not "What I did"
 // site: live address, if the project is online
 // repo: leave out for private repositories
 export const projects = [
@@ -42,8 +40,8 @@ export const projects = [
       'A Tableau dashboard reads the warehouse live. Pickups bottom out around 5 AM and peak between 1 and 2 PM, and most of them start in Manhattan.',
     ],
     did: [
-      'Modelled the raw file as one fact table and seven dimensions',
-      'Prototyped the transforms in pandas, then moved them into Mage with retries and validation',
+      'Modelled 100,000 raw trip records as one fact table and seven dimensions',
+      'Prototyped the transforms in pandas, then moved them into Mage',
       'Built the dashboard for hourly demand, vendor revenue and pickup location',
     ],
     tools: 'Python, pandas, Mage AI, Google Cloud Storage, Compute Engine, BigQuery, Tableau',
@@ -66,7 +64,7 @@ export const projects = [
     did: [
       'Compared the vocabulary of fraud and normal mail before modelling',
       'Checked precision, recall, F1 and ROC-AUC, with 5-fold cross-validation',
-      'Read the precision and recall trade-off to think about where to set the threshold',
+      'Reached 99.8% precision and 97.0% recall on fraud emails',
     ],
     tools: 'Python, scikit-learn, pandas, seaborn',
     chart: 'fraud',
@@ -120,7 +118,7 @@ export const projects = [
     result: 'I expected Old Age Security to push seniors out of work. The data showed no significant effect.',
     body: [
       'A causal study for ECON 398, using 1,524 people aged 60 to 69 from the 2021 Canadian Census. Difference-in-differences compares people who qualify for the pension at 65 with people who do not.',
-      'Both groups leave work after 65. The gap between them was not statistically significant (p = 0.43 in the baseline model). Only about 5% of the sample was ineligible, which limits how much it can detect.',
+      'Both groups leave work after 65. The gap between them was not statistically significant. Only about 5% of the sample was ineligible, which limits how much it can detect.',
     ],
     did: [
       'Recoded raw census variables into treatment, timing and outcome',
@@ -174,12 +172,10 @@ export const projects = [
       'You start with $1,000, $10,000 or $100,000 of practice money, then buy and sell US stocks and ETFs at the latest price. Each stock page has price charts, company figures and recent headlines.',
       'You can also practise buying puts and calls. Their prices are estimates from the Black-Scholes formula, not live quotes.',
     ],
-    didTitle: 'What it does',
     did: [
-      'Tracks holdings, cash, and gain or loss against the money put in',
-      'Compares up to four stocks on return, volatility and worst drop',
-      'Signs people in with a password and a 6-digit code sent by email',
-      'Installs as an app on a phone or computer',
+      'Built and deployed the full-stack web app',
+      'Developed analysis tools: RSI, MACD, volatility, beta and side-by-side comparison',
+      'Implemented accounts with hashed passwords, emailed one-time codes and rate limiting',
     ],
     tools: 'JavaScript, Node.js, PostgreSQL, HTML, CSS',
     images: [
@@ -231,53 +227,44 @@ export const experience = [
     role: 'Full-stack developer',
     when: 'Jun 2026 to Aug 2026',
     points: [
-      'Built a full-stack e-commerce platform for eyewear retail in PHP and MySQL, with a customer storefront and an admin dashboard for inventory and orders.',
-      'Designed a normalized relational schema and wrote the SQL behind products, orders and user accounts.',
-      'Gathered requirements from stakeholders, turned them into features and sent regular progress updates.',
-      'Worked in a team of 3 developers with Git, managing branches and resolving merge conflicts.',
+      'Built a full-stack e-commerce platform in PHP and MySQL, with a customer-facing storefront and an admin dashboard for managing products, inventory, and orders.',
+      'Designed a normalized relational database schema and wrote the SQL queries behind products, orders, and user accounts.',
+      'Gathered requirements from stakeholders, translated business needs into technical features, and delivered regular progress updates to keep development on schedule.',
+      'Coordinated with a team of 3 developers in Git, managing branches and resolving merge conflicts.',
     ],
     project: 'ieye',
-  },
-  {
-    org: 'GILA Langara, Vancouver',
-    role: 'Event coordinator',
-    when: 'Sep 2023 to Aug 2024',
-    points: [
-      'Collected and organized event data from participants, volunteers and staff for internal reporting.',
-      'Coordinated timelines and logistics across several events at once and kept everyone told of changes.',
-      'Worked between teams and departments to fix problems quickly so events ran on time.',
-    ],
   },
 ];
 
 export const education = [
   { name: 'B.Sc. in Statistics, concentration in Economics', org: 'University of British Columbia', when: 'Aug 2024 to 2028 (expected)' },
-  { name: 'Google Advanced Data Analytics Certificate', org: 'Coursera', when: 'Sep 2026', link: 'https://coursera.org/share/3497844857a37320306013cfff5fed04' },
-  { name: 'Google Professional Data Analytics Certificate', org: 'Coursera', when: 'Jul 2026', link: 'https://coursera.org/share/0f2d08f6d9dd0f0598686959d97d1441' },
+  { name: 'Google Advanced Data Analytics Professional Certificate', org: 'Coursera', when: 'Sep 2026', link: 'https://coursera.org/share/3497844857a37320306013cfff5fed04' },
+  { name: 'Google Data Analytics Professional Certificate', org: 'Coursera', when: 'Jul 2026', link: 'https://coursera.org/share/0f2d08f6d9dd0f0598686959d97d1441' },
 ];
 
-// The four projects on the résumé, in résumé order.
+// The projects on the résumé, in résumé order. Same wording as resume/carlton-subrata-resume.tex.
 export const resumeProjects = [
-  { id: 'uber', title: 'Uber Data Engineering & Analytics Pipeline', points: [
-    'Designed an automated end-to-end ETL pipeline transforming raw NYC TLC/Uber trip data into a relational star schema for analytical querying.',
-    'Orchestrated ingestion and transformation with Mage AI on a Google Cloud Compute Engine VM, moving data from Google Cloud Storage into BigQuery.',
-    'Prototyped transformation logic in Python/pandas before scaling to a production pipeline with automated retries and data validation.',
-    'Built an interactive Tableau dashboard connected live to BigQuery, surfacing hourly demand, vendor revenue and pickup concentration.',
+  { id: 'paperfolio', title: 'Paperfolio: Stock Trading Simulator (Node.js, PostgreSQL)', type: 'Personal project', points: [
+    'Built and deployed a full-stack web app for practising stock and options trading with virtual money and real prices.',
+    'Developed analysis tools including RSI, MACD, volatility, and beta, with options priced using the Black-Scholes formula.',
+    'Implemented secure accounts with hashed passwords, emailed one-time codes, and rate limiting.',
   ] },
-  { id: 'fraud', title: 'Email Fraud Detection (TF-IDF + Logistic Regression)', points: [
-    'Built a binary text-classification pipeline using TF-IDF (1–2 grams) and Logistic Regression with class weighting to detect spam and fraud emails.',
-    'Evaluated performance using precision, recall, F1-score and ROC-AUC with k-fold cross-validation.',
-    'Interpreted precision-recall trade-offs to support threshold selection for fraud-screening workflows.',
+  { id: 'uber', title: 'Uber Data Engineering & Analytics Pipeline (ETL, Cloud, BI)', type: 'Personal project', points: [
+    'Designed an ETL pipeline that turns 100,000 raw NYC TLC trip records into a star schema with seven dimension tables.',
+    'Orchestrated it with Mage AI on a Google Compute Engine VM, moving data from Cloud Storage into BigQuery.',
+    'Built a live Tableau dashboard showing hourly ride demand, revenue by vendor, and pickup concentration.',
   ] },
-  { id: 'stocks', title: 'Equity Market Analysis', points: [
-    'Analyzed daily price data for major U.S. tech equities (NVDA, AAPL, MSFT) using Python and yfinance.',
-    'Computed annual return, volatility, Sharpe ratio and maximum drawdown to compare risk-adjusted performance.',
-    'Benchmarked stocks against S&P 500 and NASDAQ, and visualized rolling trends to identify risk periods.',
+  { id: 'oas', title: 'Causal Effect of Old Age Security on Labour Supply (R)', type: 'Course project', points: [
+    'Estimated whether pension eligibility at 65 leads Canadians to leave the workforce, using a difference-in-differences style model on 1,524 people aged 60–69 from the 2021 Census.',
+    'Found no statistically significant effect and documented the identifying assumptions and data limits.',
   ] },
-  { id: 'lstm', title: 'Stock Price Forecasting with LSTM', points: [
-    'Developed a time-series forecasting model with TensorFlow/Keras to predict daily closing prices for Nasdaq, Inc. (NDAQ).',
-    'Implemented a 60-day sliding-window pipeline and Min-Max scaling to improve training stability.',
-    'Evaluated performance using Mean Squared Error and plotted predicted vs. actual trends.',
+  { id: 'life', title: 'Global Life Expectancy Regression Model (R)', type: 'Group course project', points: [
+    'Modelled life expectancy across 134 countries with multiple linear regression, explaining 68.9% of the variation.',
+    'Selected the model using best subset selection and F-tests, and checked residuals, collinearity, and influential points.',
+  ] },
+  { id: 'fraud', title: 'Email Fraud Detection (TF-IDF + Logistic Regression)', type: 'Personal project', points: [
+    'Built a text classifier with scikit-learn that reached 98.6% accuracy on 2,386 held-out emails.',
+    'Achieved 99.8% precision and 97.0% recall on fraud emails, with a mean F1-score of 0.986 in 5-fold cross-validation.',
   ] },
 ];
 

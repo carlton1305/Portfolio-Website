@@ -1,0 +1,106 @@
+\documentclass[10pt]{article}
+\usepackage[margin=0.75in]{geometry}
+\usepackage{hyperref}
+\usepackage{enumitem}
+\usepackage{titlesec}
+\usepackage{tabularx}
+
+\hypersetup{
+  colorlinks=true,
+  urlcolor=blue
+}
+
+\pagestyle{empty}
+\titleformat{\section}{\large\bfseries}{}{0em}{}[\titlerule]
+\titlespacing*{\section}{0pt}{4pt}{4pt}
+\setlist[itemize]{noitemsep, topsep=2pt, leftmargin=*}
+
+\newcommand{\resrow}[2]{%
+  \noindent\begin{tabularx}{\textwidth}{@{}X r@{}}
+  #1 & #2
+  \end{tabularx}\par
+}
+
+\begin{document}
+
+% =========================
+% Header
+% =========================
+\begin{center}
+    {\Large\bfseries Carlton Subrata} \\[0.25em]
+    \href{mailto:carlton1305@gmail.com}{carlton1305@gmail.com} \;•\;
+    \href{https://carlton-subrata.vercel.app/}{portfolio website} \;•\;
+    \href{https://github.com/carlton1305}{github} \;•\;
+    \href{https://www.linkedin.com/in/carlton-subrata/}{linkedin}
+\end{center}
+
+% =========================
+% EDUCATION
+% =========================
+\section*{EDUCATION}
+\resrow{\textbf{University of British Columbia} \,|\, British Columbia, Canada}{\textbf{Aug 2024 -- Expected 2028}}
+\resrow{B.Sc. in Statistics (Concentration: Economics)}{}
+
+\resrow{\textbf{Google Data Analytics Professional Certificate} \,|\, Online}{\href{https://coursera.org/share/0f2d08f6d9dd0f0598686959d97d1441}{\textbf{Jul 2026}}}
+\resrow{\textbf{Google Advanced Data Analytics Professional Certificate} \,|\, Online}{\href{https://coursera.org/share/3497844857a37320306013cfff5fed04}{\textbf{Sep 2026}}}
+
+% =========================
+% SKILLS
+% =========================
+\section*{SKILLS}
+\noindent\textbf{Languages:} Python, R, SQL, JavaScript, PHP, Java, HTML/CSS \par
+\noindent\textbf{Statistics \& Machine Learning:} regression, causal inference, scikit-learn, TensorFlow/Keras, pandas, NumPy \par
+\noindent\textbf{Data Engineering \& BI:} ETL, Mage AI, BigQuery, Google Cloud Storage, Compute Engine, Tableau \par
+\noindent\textbf{Web \& Databases:} Node.js, MySQL, PostgreSQL, Git, Vercel
+
+% =========================
+% PROJECTS
+% =========================
+\section*{PROJECTS}
+
+\resrow{\textbf{Paperfolio: Stock Trading Simulator (Node.js, PostgreSQL)} \,|\, Personal Project}{\href{https://paperfolio-alpha.vercel.app/}{Live Site} \,|\, \href{https://github.com/carlton1305/paperfolio}{GitHub}}
+\begin{itemize}
+  \item Built and deployed a full-stack web app for practising stock and options trading with virtual money and real prices.
+  \item Developed analysis tools including \textbf{RSI, MACD, volatility, and beta}, with options priced using the \textbf{Black-Scholes} formula.
+  \item Implemented secure accounts with hashed passwords, emailed one-time codes, and rate limiting.
+\end{itemize}
+
+\resrow{\textbf{Uber Data Engineering \& Analytics Pipeline (ETL, Cloud, BI)} \,|\, Personal Project}{\href{https://github.com/carlton1305/Uber-Data-Engineering-Analysis}{GitHub}}
+\begin{itemize}
+  \item Designed an ETL pipeline that turns 100,000 raw NYC TLC trip records into a star schema with seven dimension tables.
+  \item Orchestrated it with \textbf{Mage AI} on a \textbf{Google Compute Engine} VM, moving data from \textbf{Cloud Storage} into \textbf{BigQuery}.
+  \item Built a live \textbf{Tableau} dashboard showing hourly ride demand, revenue by vendor, and pickup concentration.
+\end{itemize}
+
+\resrow{\textbf{Causal Effect of Old Age Security on Labour Supply (R)} \,|\, Course Project}{\href{https://github.com/carlton1305/Causal-Model-OAS-on-WorkForce}{GitHub}}
+\begin{itemize}
+  \item Estimated whether pension eligibility at 65 leads Canadians to leave the workforce, using a \textbf{difference-in-differences} style model on 1,524 people aged 60--69 from the 2021 Census.
+  \item Found no statistically significant effect and documented the identifying assumptions and data limits.
+\end{itemize}
+
+\resrow{\textbf{Global Life Expectancy Regression Model (R)} \,|\, Group Course Project}{\href{https://github.com/carlton1305/Life-expectancy-inference-model}{GitHub}}
+\begin{itemize}
+  \item Modelled life expectancy across 134 countries with \textbf{multiple linear regression}, explaining 68.9\% of the variation.
+  \item Selected the model using best subset selection and F-tests, and checked residuals, collinearity, and influential points.
+\end{itemize}
+
+\resrow{\textbf{Email Fraud Detection (TF-IDF + Logistic Regression)} \,|\, Personal Project}{\href{https://github.com/carlton1305/Email-Fraud-Detection}{GitHub}}
+\begin{itemize}
+  \item Built a text classifier with \textbf{scikit-learn} that reached 98.6\% accuracy on 2,386 held-out emails.
+  \item Achieved 99.8\% precision and 97.0\% recall on fraud emails, with a mean F1-score of 0.986 in 5-fold cross-validation.
+\end{itemize}
+
+% =========================
+% EXPERIENCE
+% =========================
+\section*{EXPERIENCE}
+\resrow{\textbf{iEye | Full-Stack Eyewear E-Commerce}}{\textbf{June 2026 -- Aug 2026}}
+\resrow{\textit{Full-Stack Developer}}{}
+\begin{itemize}
+  \item Built a full-stack e-commerce platform in PHP and MySQL, with a customer-facing storefront and an admin dashboard for managing products, inventory, and orders.
+  \item Designed a normalized relational database schema and wrote the SQL queries behind products, orders, and user accounts.
+  \item Gathered requirements from stakeholders, translated business needs into technical features, and delivered regular progress updates to keep development on schedule.
+  \item Coordinated with a team of 3 developers in Git, managing branches and resolving merge conflicts.
+\end{itemize}
+
+\end{document}
