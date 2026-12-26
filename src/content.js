@@ -27,6 +27,8 @@ export const skills = [
 
 // kind: 'data' | 'web' | 'game'
 // chart: name of a drawing in src/os/charts.js
+// didTitle: heading above the did list, if not "What I did"
+// site: live address, if the project is online
 // repo: leave out for private repositories
 export const projects = [
   {
@@ -161,6 +163,31 @@ export const projects = [
     did: ['Tuned the number of neighbours with 5-fold cross-validation', 'Reported the negative result and why the data was hard to model'],
     tools: 'R, tidyverse, tidymodels',
     chart: 'minecraft',
+  },
+  {
+    id: 'paperfolio',
+    name: 'Paperfolio',
+    kind: 'web',
+    year: '2026',
+    result: 'A practice stock trading site: live market prices, real news and pretend money.',
+    body: [
+      'You start with $1,000, $10,000 or $100,000 of practice money, then buy and sell US stocks and ETFs at the latest price. Each stock page has price charts, company figures and recent headlines.',
+      'You can also practise buying puts and calls. Their prices are estimates from the Black-Scholes formula, not live quotes.',
+    ],
+    didTitle: 'What it does',
+    did: [
+      'Tracks holdings, cash, and gain or loss against the money put in',
+      'Compares up to four stocks on return, volatility and worst drop',
+      'Signs people in with a password and a 6-digit code sent by email',
+      'Installs as an app on a phone or computer',
+    ],
+    tools: 'JavaScript, Node.js, PostgreSQL, HTML, CSS',
+    images: [
+      { src: 'img/paperfolio-stock.webp', w: 1500, h: 1000, alt: 'Paperfolio stock page with a six-month price chart, moving averages and a form to buy or sell', caption: 'A stock page in sample mode, with a made-up company' },
+      { src: 'img/paperfolio-compare.webp', w: 1500, h: 1000, alt: 'Paperfolio compare page with one-year returns for two stocks on one chart', caption: 'Comparing two made-up companies over a year' },
+    ],
+    site: 'https://paperfolio-alpha.vercel.app/',
+    repo: 'https://github.com/carlton1305/paperfolio',
   },
   {
     id: 'ieye',
