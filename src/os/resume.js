@@ -17,5 +17,5 @@ export function resumeHtml() {
       return `<div class="row"><h4>${r.title}</h4><span>${r.type} · ${site ? `<a href="${site}">Live site</a> · ` : ''}<a href="${repo}">GitHub</a></span></div>${list(r.points)}`;
     }).join('')}
     <h3>Experience</h3>
-    ${experience.map((e) => `<div class="row"><h4>${e.org}, ${e.role.toLowerCase()}</h4><span>${e.when}</span></div>${list(e.points)}`).join('')}`;
+    ${experience.filter((e) => !e.notOnResume).map((e) => `<div class="row"><h4>${e.org}, ${e.role.toLowerCase()}</h4><span>${e.when}</span></div>${list(e.points)}`).join('')}`;
 }
