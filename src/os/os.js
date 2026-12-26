@@ -146,7 +146,7 @@ function projectHtml(p) {
     ${(p.images || []).slice(0, 1).map(picture).join('')}
     ${p.body.map((t) => `<p>${t}</p>`).join('')}
     ${(p.images || []).slice(1).map(picture).join('')}
-    <h4>What I did</h4><ul>${p.did.map((t) => `<li>${t}</li>`).join('')}</ul>
+    <h4>${p.didTitle || 'What I did'}</h4><ul>${p.did.map((t) => `<li>${t}</li>`).join('')}</ul>
     <h4>Made with</h4><p>${p.tools}</p>
     ${p.repo ? `<div class="actions"><a class="button main" href="${p.repo}" ${outside}>View code on GitHub</a></div>` : ''}`;
 }
