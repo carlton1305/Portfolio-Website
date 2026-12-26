@@ -23,7 +23,7 @@
 
 .desktop { position: relative; flex: 1; min-height: 0; overflow: clip; background: #4b3576 center bottom / cover; image-rendering: pixelated; }
 .icons { position: absolute; inset: 14px auto 14px 14px; display: flex; flex-flow: column wrap; align-content: start; gap: 6px; }
-.os .icons button { display: grid; justify-items: center; gap: 5px; width: 112px; padding: 9px 4px; background: none; box-shadow: none; color: #fff; }
+.os .icons button { display: grid; justify-items: center; gap: 3px; width: 112px; padding: 5px 4px; background: none; box-shadow: none; color: #fff; }
 .icons span { padding: 1px 7px; background: rgb(29 24 64 / 0.82); }
 .os .icons button:hover span { background: var(--yellow); color: var(--ink); }
 
@@ -60,14 +60,17 @@
 .email { font-size: clamp(19px, 2.2cqw, 25px); }
 
 .split-view { display: grid; grid-template-columns: 250px minmax(0, 1fr); overflow: hidden; }
-.split-view > nav { overflow: auto; padding: 8px 8px 16px; background: #f1eef9; border-right: 2px solid var(--ink); }
+.split-view > nav { position: relative; overflow: auto; padding: 8px 8px 16px; background: #f1eef9; border-right: 2px solid var(--ink); }
 .split-view > nav h3 { margin: 12px 8px 4px; font: 400 21.6px/1.3 var(--pixel); }
 .os .split-view > nav button { display: flex; align-items: center; gap: 10px; width: 100%; padding: 6px 8px; background: none; box-shadow: none; text-align: left; }
 .split-view > nav .icon { flex: none; width: 24px; height: 24px; }
 .os .split-view > nav button:hover { background: #dcd7ee; }
 .os .split-view > nav button[aria-current='true'] { background: var(--indigo); color: #fff; }
-.split-view > article { overflow: auto; max-width: none; }
-.os .back { display: none; margin-bottom: 18px; }
+.reader { position: relative; overflow: auto; }
+.reader:focus-visible { outline: 0; }
+.reader article { max-width: none; }
+.reader article + article { border-top: 2px solid var(--ink); }
+.reader article:last-child { min-height: 100%; }
 .result { font-size: clamp(18px, 1.75cqw, 21px); line-height: 1.4; }
 
 .page figure { margin: 22px 0; max-width: 720px; }
@@ -96,6 +99,14 @@
 .flow > :not(.mid)::after { content: ''; position: absolute; left: calc(50% - 1px); width: 2px; height: 26px; top: 100%; background: var(--ink); }
 .flow > .db::after { top: -26px; }
 
+.term { padding: 18px 20px; background: #14102b; color: #e6e0f5; font: 400 16px/1.55 'IBM Plex Mono', monospace; }
+.term p { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.term .typed, .term label { color: var(--yellow); }
+.term .typed { margin-top: 10px; }
+.term a { color: #b9a6ff; }
+.term form { display: flex; gap: 10px; margin-top: 10px; }
+.term input { flex: 1; min-width: 0; padding: 0; border: 0; outline: 0; background: none; color: #fff; font: inherit; caret-color: var(--coral); }
+
 .flip { padding: 22px; text-align: center; }
 .coin { height: 150px; display: grid; place-items: center; }
 .disc.spin { animation: spin 0.75s ease-in-out; }
@@ -114,16 +125,14 @@
 @container os (max-width: 700px) {
   .menubar .where { display: none; }
   .menubar { gap: 10px; padding-left: 12px; }
-  .icons { inset: 20px 12px auto; flex-flow: row wrap; justify-content: space-around; gap: 14px 0; }
+  .icons { inset: 20px 12px auto; flex-flow: row wrap; justify-content: flex-start; gap: 14px 0; }
   .os .icons button { width: 33%; }
   .window { inset: 0 !important; width: 100% !important; height: 100% !important; }
   .os .window > header .max { display: none; }
-  .split-view { grid-template-columns: minmax(0, 1fr); }
-  .split-view > article, .split-view.reading > nav { display: none; }
-  .split-view.reading > article { display: block; }
-  .split-view > nav { border: 0; }
-  .os .split-view > nav button[aria-current='true'] { background: none; color: inherit; }
-  .os .back { display: inline-block; }
+  .split-view { grid-template: auto minmax(0, 1fr) / minmax(0, 1fr); }
+  .split-view > nav { position: relative; display: flex; gap: 4px; padding: 6px; border-right: 0; border-bottom: 2px solid var(--ink); }
+  .split-view > nav h3 { display: none; }
+  .os .split-view > nav button { flex: none; width: auto; padding: 6px 10px; }
   .facts div, .facts.wide div { grid-template-columns: 1fr; }
   .bars > div { grid-template-columns: 7.6em minmax(0, 1fr) 3.8em; gap: 8px; }
 }

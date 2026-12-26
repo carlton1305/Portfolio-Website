@@ -4,6 +4,7 @@ import { chart, mountCharts } from './charts.js';
 import { mountCoinFlip } from './coinflip.js';
 import { icon } from './icons.js';
 import { resumeHtml } from './resume.js';
+import { mountTerminal } from './terminal.js';
 
 const outside = 'target="_blank" rel="noopener"';
 
@@ -13,6 +14,7 @@ const APPS = {
   experience: { title: 'Experience', w: 0.58, h: 0.78, x: 0.28, y: 0.09, open: openExperience },
   resume: { title: 'Résumé', w: 0.62, h: 0.88, x: 0.25, y: 0.04, open: openResume },
   contact: { title: 'Contact', w: 0.44, h: 0.5, x: 0.36, y: 0.2, open: openContact },
+  terminal: { title: 'Terminal', w: 0.6, h: 0.66, x: 0.24, y: 0.14, open: (el) => { el.classList.add('term'); mountTerminal(el, { open, leave: () => api.leave() }); } },
   coinflip: { title: 'Coin flip', w: 0.4, h: 0.86, x: 0.42, y: 0.05, open: (el) => { el.classList.add('flip'); mountCoinFlip(el); } },
 };
 
@@ -59,7 +61,7 @@ export function createOS({ onLeave }) {
     if (front) close(front[0]);
     else onLeave();
   });
-  api = { el: os, boot, open, isOn: () => !os.classList.contains('off') };
+  api = { el: os, boot, open, leave: onLeave, isOn: () => !os.classList.contains('off') };
   return api;
 }
 
@@ -99,7 +101,7 @@ function open(id) {
   focus(app);
   if (app === 'projects') win.show(project?.id);
   history.replaceState(null, '', `#${id}`);
-  win.querySelector('.body').focus({ preventScroll: true });
+  focusInside(win);
 }
 
 function focus(app) {
@@ -109,13 +111,19 @@ function focus(app) {
   win.style.zIndex = ++top;
 }
 
+// Put the keyboard where it is useful: the command line, the scrolling page, or the window.
+function focusInside(win) {
+  (win.querySelector('#command, .reader') || win.querySelector('.body')).focus({ preventScroll: true });
+}
+
 function close(app) {
   windows.get(app).remove();
   windows.delete(app);
   const next = [...windows.entries()].sort((a, b) => b[1].style.zIndex - a[1].style.zIndex)[0];
   if (next) focus(next[0]);
   else history.replaceState(null, '', location.pathname + location.search);
-  (next ? next[1].querySelector('.body') : os.querySelector(`[data-open="${app}"]`)).focus({ preventScroll: true });
+  if (next) focusInside(next[1]);
+  else os.querySelector(`[data-open="${app}"]`).focus({ preventScroll: true });
 }
 
 function makeWindow(app) {
@@ -161,29 +169,53 @@ function openAbout(el) {
   </div>`;
 }
 
+// One long page of projects. The list on the left stays put, follows the
+// scroll, and jumps to a project when clicked.
 function openProjects(el, win) {
   el.classList.add('split-view');
   const groups = [['Data', 'data'], ['Websites', 'web'], ['Games', 'game']];
   el.innerHTML = `<nav aria-label="Projects">${groups.map(([title, kind]) => `<h3>${title}</h3>${projects.filter((p) => p.kind === kind).map((p) => `
       <button type="button" data-id="${p.id}">${icon(kind, 32)}<span>${p.name}</span></button>`).join('')}`).join('')}</nav>
-    <article class="page"></article>`;
-  const article = el.querySelector('article');
-  win.show = (id) => {
-    el.classList.toggle('reading', !!id);
-    const p = projects.find((x) => x.id === (id || projects[0].id));
-    el.querySelectorAll('[data-id]').forEach((b) => b.setAttribute('aria-current', b.dataset.id === p.id));
-    article.innerHTML = projectHtml(p);
-    article.scrollTop = 0;
-    mountCharts(article);
-  };
-  el.addEventListener('click', (event) => {
-    const b = event.target.closest('[data-id]');
-    if (b) {
-      win.show(b.dataset.id);
-      history.replaceState(null, '', `#${b.dataset.id === 'coinflip' ? 'projects' : b.dataset.id}`);
+    <div class="reader" tabindex="0" aria-label="All projects">${projects.map((p) => `<article class="page" data-section="${p.id}">${projectHtml(p)}</article>`).join('')}</div>`;
+  const nav = el.querySelector('nav');
+  const reader = el.querySelector('.reader');
+  const sections = [...reader.children];
+  let current = null;
+
+  function mark(id) {
+    if (id === current) return;
+    current = id;
+    for (const b of nav.querySelectorAll('button')) {
+      const on = b.dataset.id === id;
+      b.setAttribute('aria-current', on);
+      if (!on) continue;
+      // Keep the current button in sight without moving anything else.
+      const box = b.getBoundingClientRect();
+      const frame = nav.getBoundingClientRect();
+      if (box.top < frame.top || box.bottom > frame.bottom) nav.scrollTop = b.offsetTop - nav.clientHeight / 2;
+      if (box.left < frame.left || box.right > frame.right) nav.scrollLeft = b.offsetLeft - 16;
     }
-    if (event.target.closest('.back')) win.show();
+  }
+  const follow = () => {
+    const line = reader.scrollTop + reader.clientHeight * 0.35;
+    const now = sections.filter((s) => s.offsetTop <= line).pop() || sections[0];
+    if (now.dataset.section === current) return;
+    mark(now.dataset.section);
+    if (win.classList.contains('front')) history.replaceState(null, '', `#${current === 'coinflip' ? 'projects' : current}`);
+  };
+  const jump = (id, smooth) => {
+    const section = sections.find((s) => s.dataset.section === id) || sections[0];
+    reader.scrollTo({ top: section.offsetTop, behavior: smooth && !matchMedia('(prefers-reduced-motion: reduce)').matches ? 'smooth' : 'instant' });
+  };
+
+  mountCharts(reader);
+  mark(projects[0].id);
+  reader.addEventListener('scroll', follow, { passive: true });
+  nav.addEventListener('click', (event) => {
+    const b = event.target.closest('[data-id]');
+    if (b) jump(b.dataset.id, true);
   });
+  win.show = (id) => { if (id) jump(id, false); };
 }
 
 function projectHtml(p) {
@@ -191,8 +223,7 @@ function projectHtml(p) {
     p.play && '<button type="button" class="main" data-open="coinflip">Play it</button>',
     p.repo && `<a class="button ${p.play ? '' : 'main'}" href="${p.repo}" ${outside}>View code on GitHub</a>`,
   ].filter(Boolean).join('');
-  return `<button type="button" class="back">All projects</button>
-    <h3 class="big">${p.name}</h3>
+  return `<h3 class="big">${p.name}</h3>
     <p class="result">${p.result}</p>
     ${p.chart ? chart(p.chart) : ''}
     ${(p.images || []).slice(0, 1).map(picture).join('')}

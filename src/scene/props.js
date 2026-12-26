@@ -177,60 +177,6 @@ export function coins() {
   return g;
 }
 
-// Salt bread: a rolled crescent, fat in the middle, on a small plate.
-export function bread() {
-  const g = new THREE.Group();
-  const plateMat = std('#f3eee6', 0.25);
-  const profile = [[0, 0.03], [0.5, 0.03], [0.62, 0.05], [0.86, 0.13], [0.88, 0.15], [0.84, 0.155], [0.6, 0.085], [0, 0.07]].map(([x, y]) => new THREE.Vector2(x, y));
-  part(g, new THREE.LatheGeometry(profile, 64), Object.assign(plateMat, { side: THREE.DoubleSide }));
-  const rings = 72;
-  const seg = 28;
-  const pos = [];
-  const col = [];
-  const idx = [];
-  const crust = new THREE.Color('#b8641c');
-  const pale = new THREE.Color('#f0bd6a');
-  for (let i = 0; i <= rings; i++) {
-    const t = i / rings;
-    const a = (t - 0.5) * 1.9;
-    const fold = Math.abs(((t * 7) % 1) - 0.5) * 2;
-    const radius = Math.max(0.012, 0.25 * Math.sin(Math.PI * t) ** 0.62 * (0.9 + 0.13 * Math.sqrt(1 - fold * 0.98)));
-    const cx = Math.sin(a) * 0.62;
-    const cz = Math.cos(a) * 0.62 - 0.46;
-    for (let j = 0; j < seg; j++) {
-      const b = (j / seg) * Math.PI * 2;
-      const out = Math.cos(b) * radius;
-      const y = Math.sin(b) * radius * 0.86;
-      pos.push(cx + Math.sin(a) * out, 0.09 + 0.2 * Math.sin(Math.PI * t) ** 0.6 + y, cz + Math.cos(a) * out);
-      const c = pale.clone().lerp(crust, THREE.MathUtils.clamp(0.25 + Math.sin(b) * 0.65 - fold * 0.35, 0, 1));
-      col.push(c.r, c.g, c.b);
-      if (i < rings) {
-        const p = i * seg + j;
-        const q = i * seg + ((j + 1) % seg);
-        idx.push(p, p + seg, q, q, p + seg, q + seg);
-      }
-    }
-  }
-  const roll = new THREE.BufferGeometry();
-  roll.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
-  roll.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
-  roll.setIndex(idx);
-  roll.computeVertexNormals();
-  part(g, roll, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.42, side: THREE.DoubleSide }));
-  const salt = new THREE.InstancedMesh(new THREE.BoxGeometry(0.028, 0.028, 0.028), std('#ffffff', 0.3), 26);
-  const m = new THREE.Matrix4();
-  const q = new THREE.Quaternion();
-  for (let i = 0; i < 26; i++) {
-    const a = Math.sin(i * 12.9) * 0.5;
-    const off = Math.sin(i * 7.7) * 0.11;
-    q.setFromEuler(new THREE.Euler(i, i * 2, 0));
-    m.compose(new THREE.Vector3(Math.sin(a) * (0.62 + off), 0.515 - Math.abs(a) * 0.05 - off * off * 2.4, Math.cos(a) * (0.62 + off) - 0.46), q, new THREE.Vector3(1, 1, 1));
-    salt.setMatrixAt(i, m);
-  }
-  g.add(salt);
-  return g;
-}
-
 export function mug() {
   const g = new THREE.Group();
   const glaze = std('#ff6b57', 0.3, { side: THREE.DoubleSide });

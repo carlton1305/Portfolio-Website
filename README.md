@@ -18,6 +18,7 @@ Vercel builds it with the settings in `vercel.json`.
 | --- | --- |
 | Any text, link, project or number | `src/content.js` |
 | Charts in the project pages | `src/os/charts.js` |
+| Terminal commands | `src/os/terminal.js` |
 | Desktop windows and their look | `src/os/os.js`, `src/os/os.css` |
 | The computer | `src/scene/computer.js` |
 | Objects on the desk | `src/scene/props.js` |

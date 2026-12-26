@@ -182,24 +182,6 @@ export const projects = [
     isPrivate: true,
   },
   {
-    id: 'bakes',
-    name: '604 Bakes',
-    kind: 'web',
-    year: '2026',
-    result: 'A storefront for a Vancouver bakery that sells Asian-inspired treats.',
-    body: [
-      'The site has pages for products, events and catering. The catalogue comes from a database, so the menu can change without touching code.',
-      'An admin area handles prices, badges and photo galleries. The code is private.',
-    ],
-    did: [
-      'Moved a static site to PHP and MySQL with a shared layout',
-      'Built a signed-in admin area for products and photo uploads',
-    ],
-    tools: 'PHP 8, MySQL, JavaScript, CSS',
-    chart: 'bakes',
-    isPrivate: true,
-  },
-  {
     id: 'coinflip',
     name: 'Coin flip game',
     kind: 'game',
@@ -279,5 +261,4 @@ export const deskObjects = [
   { object: 'chart', project: 'stocks', label: 'Equity market analysis' },
   { object: 'glasses', project: 'ieye', label: 'iEye eyewear store' },
   { object: 'coins', project: 'coinflip', label: 'Coin flip game' },
-  { object: 'bread', project: 'bakes', label: '604 Bakes' },
 ];

@@ -76,14 +76,13 @@ export function createRoom(stage, osElement, { onPick }) {
   contact(2.95, 2.95, 1, 1.4);
 
   const pickable = {
-    taxi: place(props.taxi(), -3.75, 3.25, 0.5, [2.4, 1.5]),
-    letters: place(props.letters(), -3.75, 1.5, 0.22, [2, 1.6]),
+    taxi: place(props.taxi(), -4.0, 3.2, 0.5, [2.4, 1.5]),
+    letters: place(props.letters(), -4.0, 1.4, 0.22, [2, 1.6]),
     chart: place(props.chartPage(), 4.35, 3.0, -0.16, [1.9, 2.3]),
     glasses: place(props.glasses(), 6.1, 3.0, -0.42, [2.3, 1.9]),
-    coins: place(props.coins(), 3.65, 1.35, 0.3, [1, 1.2]),
-    bread: place(props.bread(), 5.0, 0.3, -0.3, [2.2, 2.2]),
+    coins: place(props.coins(), 3.75, 1.3, 0.3, [1, 1.2]),
   };
-  place(props.mug(), -5.35, 2.35, 2.5, [1.3, 1.3]);
+  place(props.mug(), 5.15, 0.55, -0.5, [1.3, 1.3]);
   const lamp = props.lamp();
   place(lamp.group, -4.75, -0.5, 0.1, [2.2, 2.2]);
   for (const [name, object] of Object.entries(pickable)) object.userData.pick = name;

@@ -69,7 +69,6 @@ const CHARTS = {
   ].map(([n, v]) => `<div><span>${n}</span><i><b class="${n === 'Year of schooling' ? 'hot' : ''}" style="${v > 0 ? `left:62%;width:${v * 17}%` : `right:38%;width:${-v * 17}%`}"></b></i><strong>${v > 0 ? '+' : '−'}${Math.abs(v).toFixed(2)}</strong></div>`).join('')}</div>`),
   minecraft: () => figure('Hours played by amateur players', bars([['Average player', 5.9, '5.9 h'], ['Model error (RMSPE)', 13.5, '13.5 h', true]], 16)),
   ieye: () => figure('How the store fits together', flow(['Customers', 'Browse, order, pay'], ['Staff', 'Products, promotions, orders'], 'PHP storefront and admin', 'MySQL')),
-  bakes: () => figure('How the site fits together', flow(['Visitors', 'Products, events, catering'], ['Bakery', 'Prices, badges, photos'], 'PHP pages and admin', 'MySQL')),
 };
 const DRAW = { scatter, slope };
 
@@ -79,13 +78,14 @@ export const chart = (name) => CHARTS[name]();
 export function mountCharts(root) {
   for (const el of root.querySelectorAll('[data-draw]')) {
     let last = 0;
-    const draw = new ResizeObserver(() => {
+    const draw = () => {
       const w = Math.floor(el.clientWidth);
       if (w && w !== last) {
         last = w;
         el.innerHTML = DRAW[el.dataset.draw](w);
       }
-    });
-    draw.observe(el);
+    };
+    draw();
+    new ResizeObserver(draw).observe(el);
   }
 }
