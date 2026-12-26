@@ -21,7 +21,7 @@ export function mountCoinFlip(root) {
     <div class="calls"><button type="button" data-call="H">Heads</button><button type="button" data-call="T">Tails</button><button type="button" data-cash>Cash out</button></div>
     <div class="offer" hidden></div>
     <dl><div><dt>Streak</dt><dd data-streak>0</dd></div><div><dt>Best</dt><dd data-best>0</dd></div></dl>
-    <h3>Your bag</h3><ul class="bag"></ul>`;
+    <h4>Your bag</h4><ul class="bag"></ul>`;
   const $ = (s) => root.querySelector(s);
   const say = (t) => { $('.say').textContent = t; };
 

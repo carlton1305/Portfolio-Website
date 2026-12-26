@@ -18,15 +18,15 @@ const STOCKS = [
 ];
 
 function scatter(w) {
-  const h = Math.min(340, Math.max(250, w * 0.52));
-  const m = { l: 44, r: 20, t: 14, b: 44 };
+  const h = Math.min(420, Math.max(280, w * 0.55));
+  const m = { l: 56, r: 24, t: 14, b: 58 };
   const x = (v) => m.l + ((v - 20) / 40) * (w - m.l - m.r);
   const y = (v) => h - m.b - (v / 80) * (h - m.t - m.b);
-  const place = { NVDA: ['end', -12, 5], GOOG: ['start', 11, -4], META: ['start', 11, 5], AAPL: ['end', -11, -3], MSFT: ['end', -11, 6], AMZN: ['start', 11, 6] };
+  const place = { NVDA: ['end', -12, 5], GOOG: ['start', 11, -4], META: ['start', 11, 5], AAPL: ['end', -11, -4], MSFT: ['end', -11, 12], AMZN: ['start', 11, 10] };
   return `<svg width="${w}" height="${h}" role="img" aria-label="Annual return against volatility for six stocks. Nvidia is highest on both.">
-    ${[0, 20, 40, 60, 80].map((v) => `<path d="M${m.l} ${y(v)}H${w - m.r}" stroke="${GRID}"/><text x="${m.l - 8}" y="${y(v) + 4}" text-anchor="end">${v}%</text>`).join('')}
-    ${[20, 30, 40, 50, 60].map((v) => `<text x="${x(v)}" y="${h - m.b + 20}" text-anchor="${v === 60 ? 'end' : 'middle'}">${v}%</text>`).join('')}
-    <text x="${(m.l + w - m.r) / 2}" y="${h - 5}" text-anchor="middle">Volatility per year</text>
+    ${[0, 20, 40, 60, 80].map((v) => `<path d="M${m.l} ${y(v)}H${w - m.r}" stroke="${GRID}"/><text x="${m.l - 8}" y="${y(v) + 6}" text-anchor="end">${v}%</text>`).join('')}
+    ${[20, 30, 40, 50, 60].map((v) => `<text x="${x(v)}" y="${h - m.b + 24}" text-anchor="${v === 60 ? 'end' : 'middle'}">${v}%</text>`).join('')}
+    <text x="${(m.l + w - m.r) / 2}" y="${h - 8}" text-anchor="middle">Volatility per year</text>
     ${STOCKS.map(([n, vol, ret]) => `<g><title>${n}: ${ret}% return, ${vol}% volatility</title>
       <circle cx="${x(vol)}" cy="${y(ret)}" r="18" fill="transparent"/>
       <circle cx="${x(vol)}" cy="${y(ret)}" r="6" fill="${n === 'NVDA' ? HOT : BASE}" stroke="#fff" stroke-width="2"/>
@@ -36,18 +36,18 @@ function scatter(w) {
 
 function slope(w) {
   const h = 270;
-  const l = Math.max(64, w * 0.12);
-  const r = w - Math.max(150, w * 0.3);
+  const l = Math.max(78, w * 0.13);
+  const r = w - Math.max(152, w * 0.3);
   const y = (v) => 230 - ((v - 20) / 40) * 200;
   const row = (name, a, b, color, da, db) => `<g><title>${name}: ${a}% before 65, ${b}% after</title>
     <path d="M${l} ${y(a)}L${r} ${y(b)}" stroke="${color}" stroke-width="2.5"/>
     ${[[l, a], [r, b]].map(([cx, v]) => `<circle cx="${cx}" cy="${y(v)}" r="6" fill="${color}" stroke="#fff" stroke-width="2"/>`).join('')}
     <text class="name" x="${l - 12}" y="${y(a) + da}" text-anchor="end">${a}%</text>
     <text class="name" x="${r + 12}" y="${y(b) + db}">${b}%</text>
-    <text x="${r + 12}" y="${y(b) + db + 18}">${name}</text></g>`;
+    <text x="${r + 12}" y="${y(b) + db + 20}">${name}</text></g>`;
   return `<svg width="${w}" height="${h}" role="img" aria-label="Share of people out of the labour force. Not eligible: 28.6% to 55.2%. Eligible: 30.2% to 47.4%.">
     <path d="M${l} 24V232M${r} 24V232" stroke="${GRID}"/>
-    ${row('Not eligible', 28.6, 55.2, HOT, 14, 2)}${row('Eligible for OAS', 30.2, 47.4, BASE, -4, 6)}
+    ${row('Not eligible', 28.6, 55.2, HOT, 18, -2)}${row('Eligible for OAS', 30.2, 47.4, BASE, -4, 12)}
     <text x="${l}" y="256" text-anchor="middle">Age 60 to 64</text><text x="${r}" y="256" text-anchor="middle">Age 65 to 69</text>
   </svg>`;
 }

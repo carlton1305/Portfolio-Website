@@ -11,32 +11,48 @@ let room = null;
 const os = createOS({ onLeave: leave });
 os.el.inert = true;
 
-// Sit down at the computer, and open something if asked.
-async function sit(target, { instant = false } = {}) {
-  const wasOn = os.isOn();
+const INTRO_HOLD = 1300; // how long the desk is shown before the camera moves in
+let intro = 0;
+
+// Move into the computer's screen, and go to a section if asked.
+async function sit(target, { instant = false, time } = {}) {
+  clearTimeout(intro);
+  if (document.body.classList.contains('sitting')) {
+    if (target) os.open(target);
+    return;
+  }
   document.body.classList.add('sitting');
   room?.setPower(true);
   const booting = os.boot({ quick: instant || !!target });
-  await room?.go('screen', instant);
+  if (target) os.open(target, { smooth: false });
+  await room?.go('screen', { instant, time });
   if (!document.body.classList.contains('sitting')) return;
   fit();
   await booting;
+  os.ready();
   os.el.inert = false;
-  if (target) os.open(target);
-  else if (!wasOn) os.open('about');
-  else os.el.querySelector('.icons button').focus({ preventScroll: true });
+  if (target) os.open(target, { smooth: false });
+  os.focus();
 }
 
 function leave() {
   if (!room) return;
   document.body.classList.remove('sitting');
+  document.body.classList.add('at-desk');
   os.el.inert = true;
-  room.holder.append(os.el);
+  moveScreen(room.holder);
   full.hidden = true;
   room.go('room');
   history.replaceState(null, '', location.pathname + location.search);
-  document.querySelector('#power').textContent = 'Back to the computer';
   document.querySelector('#power').focus({ preventScroll: true });
+}
+
+// Moving an element resets its scroll, so put the reader back where it was.
+function moveScreen(parent) {
+  if (os.el.parentElement === parent) return;
+  const { scrollTop } = os.reader;
+  parent.append(os.el);
+  os.reader.scrollTop = scrollTop;
 }
 
 // On small windows the monitor would be too tiny to read, so the desktop
@@ -45,7 +61,7 @@ function fit() {
   const sitting = document.body.classList.contains('sitting');
   const useFull = !room || (sitting && room.needsFullscreen);
   const parent = useFull ? full : room.holder;
-  if (os.el.parentElement !== parent) parent.append(os.el);
+  moveScreen(parent);
   full.hidden = !useFull;
 }
 
@@ -56,6 +72,11 @@ async function init() {
   addEventListener('keydown', (event) => {
     if (event.key === 'Escape' && document.body.classList.contains('sitting') && !os.el.inert) leave();
   });
+  // Scrolling down at the desk also moves into the computer.
+  let touchY = 0;
+  stage.addEventListener('wheel', (event) => { if (event.deltaY > 0 && room?.mode === 'room') sit(); }, { passive: true });
+  stage.addEventListener('touchstart', (event) => { touchY = event.touches[0].clientY; }, { passive: true });
+  stage.addEventListener('touchmove', (event) => { if (touchY - event.touches[0].clientY > 40 && room?.mode === 'room') sit(); }, { passive: true });
   addEventListener('hashchange', () => { if (fromHash()) sit(fromHash()); });
 
   try {
@@ -94,7 +115,12 @@ async function init() {
   });
   addEventListener('resize', fit);
   document.body.classList.add('ready');
-  if (fromHash()) sit(fromHash(), { instant: true });
+  // Arriving by a link to a section skips the intro.
+  if (fromHash()) {
+    sit(fromHash(), { instant: true });
+    return;
+  }
+  intro = setTimeout(() => sit(undefined, { time: 2800 }), INTRO_HOLD);
 }
 
 init();

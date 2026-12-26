@@ -3,257 +3,175 @@ import { ditheredView } from '../scene/view.js';
 import { chart, mountCharts } from './charts.js';
 import { mountCoinFlip } from './coinflip.js';
 import { icon } from './icons.js';
-import { resumeHtml } from './resume.js';
 import { mountTerminal } from './terminal.js';
 
 const outside = 'target="_blank" rel="noopener"';
+const calm = matchMedia('(prefers-reduced-motion: reduce)');
 
-const APPS = {
-  about: { title: 'About me', w: 0.56, h: 0.8, x: 0.2, y: 0.05, open: openAbout },
-  projects: { title: 'Projects', w: 0.8, h: 0.86, x: 0.16, y: 0.04, open: openProjects },
-  experience: { title: 'Experience', w: 0.58, h: 0.78, x: 0.28, y: 0.09, open: openExperience },
-  resume: { title: 'Résumé', w: 0.62, h: 0.88, x: 0.25, y: 0.04, open: openResume },
-  contact: { title: 'Contact', w: 0.44, h: 0.5, x: 0.36, y: 0.2, open: openContact },
-  terminal: { title: 'Terminal', w: 0.6, h: 0.66, x: 0.24, y: 0.14, open: (el) => { el.classList.add('term'); mountTerminal(el, { open, leave: () => api.leave() }); } },
-  coinflip: { title: 'Coin flip', w: 0.4, h: 0.86, x: 0.42, y: 0.05, open: (el) => { el.classList.add('flip'); mountCoinFlip(el); } },
-};
-
-let os;
-let desk;
-let top = 1;
-const windows = new Map();
-let api;
+// The page inside the computer, top to bottom. The buttons on the left are
+// made from the same list.
+const SECTIONS = [
+  { id: 'about', title: 'About me', html: aboutHtml },
+  { id: 'projects', title: 'Projects', html: projectsHtml },
+  { id: 'experience', title: 'Experience', html: experienceHtml },
+  { id: 'resume', title: 'Résumé', html: resumeSection },
+  { id: 'contact', title: 'Contact', html: contactHtml },
+  { id: 'terminal', title: 'Terminal', html: () => '<h2>Terminal</h2><p>Prefer typing? This works too.</p><div class="term"></div>' },
+];
 
 export function createOS({ onLeave }) {
-  os = document.createElement('div');
+  const os = document.createElement('div');
   os.className = 'os off';
   os.innerHTML = `
     <div class="post" aria-hidden="true"></div>
     <div class="screen">
       <div class="menubar">
-        <strong>Carlton Subrata</strong><span class="where">${person.location}</span>
+        <strong>${person.name}</strong><span class="where">${person.location}</span>
         <time></time>
         <button type="button" class="leave">Back to the desk</button>
       </div>
       <div class="desktop">
-        <nav class="icons" aria-label="Desktop">${Object.entries(APPS).map(([id, a]) => `<button type="button" data-open="${id}">${icon(id, 48)}<span>${a.title}</span></button>`).join('')}</nav>
+        <nav aria-label="Sections">${SECTIONS.map((s) => `
+          <button type="button" data-open="${s.id}">${icon(s.id, 32)}<span>${s.title}</span></button>
+          ${s.id === 'projects' ? `<div class="sub">${projects.map((p) => `<button type="button" data-open="${p.id}">${p.name}</button>`).join('')}</div>` : ''}`).join('')}</nav>
+        <div class="reader" tabindex="0" role="region" aria-label="Portfolio">${SECTIONS.map((s) => `<section class="page" data-at="${s.id}">${s.html()}</section>`).join('')}</div>
       </div>
     </div>`;
-  desk = os.querySelector('.desktop');
-  desk.style.backgroundImage = `url(${ditheredView()})`;
+  os.querySelector('.desktop').style.backgroundImage = `url(${ditheredView()})`;
 
+  const nav = os.querySelector('nav');
+  const reader = os.querySelector('.reader');
+  const stops = [...reader.querySelectorAll('[data-at]')];
+  const unscaled = (el) => {
+    // offsetTop ignores the 3D transform, so jumps land exactly.
+    let y = 0;
+    for (let n = el; n && n !== reader; n = n.offsetParent) y += n.offsetTop;
+    return y;
+  };
+
+  /* ---- scrolling ---- */
+  let current = null;
+  function mark(id) {
+    if (id === current) return;
+    current = id;
+    const inProjects = id === 'projects' || projects.some((p) => p.id === id);
+    nav.classList.toggle('in-projects', inProjects);
+    for (const b of nav.querySelectorAll('button')) {
+      const on = b.dataset.open === id;
+      b.setAttribute('aria-current', on);
+      b.classList.toggle('parent', inProjects && b.dataset.open === 'projects');
+    }
+    // Keep the current button in sight without moving anything else.
+    const b = nav.querySelector('[aria-current="true"]');
+    if (b.offsetTop < nav.scrollTop || b.offsetTop + b.offsetHeight > nav.scrollTop + nav.clientHeight) nav.scrollTop = b.offsetTop - nav.clientHeight / 2;
+    if (b.offsetLeft < nav.scrollLeft || b.offsetLeft + b.offsetWidth > nav.scrollLeft + nav.clientWidth) nav.scrollLeft = b.offsetLeft - 16;
+  }
+  function follow() {
+    const line = reader.scrollTop + reader.clientHeight * 0.35;
+    const now = stops.filter((s) => unscaled(s) <= line).pop() || stops[0];
+    if (now.dataset.at === current) return;
+    mark(now.dataset.at);
+    if (!os.inert) history.replaceState(null, '', `#${current}`);
+  }
+  function open(id, { smooth = true } = {}) {
+    const stop = stops.find((s) => s.dataset.at === id);
+    if (!stop) return;
+    reader.scrollTo({ top: id === stops[0].dataset.at ? 0 : unscaled(stop), behavior: smooth && !calm.matches ? 'smooth' : 'instant' });
+  }
+  reader.addEventListener('scroll', follow, { passive: true });
+
+  /* ---- start-up ---- */
+  const isOn = () => !os.classList.contains('off');
+  function boot({ quick = false } = {}) {
+    if (isOn()) return Promise.resolve();
+    os.classList.remove('off');
+    if (quick || calm.matches) return Promise.resolve();
+    os.classList.add('booting');
+    const post = os.querySelector('.post');
+    const lines = ['Subrata CS-28', 'Memory check ........ ok', `Projects found ...... ${projects.length}`, 'Coffee .............. low', 'Opening portfolio'];
+    return new Promise((done) => {
+      let i = 0;
+      const timer = setInterval(() => {
+        if (i < lines.length) {
+          post.append(Object.assign(document.createElement('p'), { textContent: lines[i++] }));
+          return;
+        }
+        clearInterval(timer);
+        os.classList.remove('booting');
+        done();
+      }, 400);
+    });
+  }
+
+  /* ---- wiring ---- */
   const time = os.querySelector('time');
   const tick = () => { time.textContent = new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }); };
   tick();
   setInterval(tick, 20000);
-
   os.querySelector('.leave').addEventListener('click', onLeave);
   os.addEventListener('click', (event) => {
-    const opener = event.target.closest('[data-open]');
-    if (opener) open(opener.dataset.open);
-    const project = event.target.closest('[data-project]');
-    if (project) open(project.dataset.project);
+    const b = event.target.closest('[data-open]');
+    if (b) open(b.dataset.open);
   });
-  os.addEventListener('keydown', (event) => {
-    if (event.key !== 'Escape') return;
-    event.stopPropagation();
-    const front = [...windows.entries()].sort((a, b) => b[1].style.zIndex - a[1].style.zIndex)[0];
-    if (front) close(front[0]);
-    else onLeave();
-  });
-  api = { el: os, boot, open, leave: onLeave, isOn: () => !os.classList.contains('off') };
-  return api;
+  // The wheel scrolls the page even with the pointer over the buttons.
+  nav.addEventListener('wheel', (event) => {
+    if (nav.scrollHeight <= nav.clientHeight && nav.scrollWidth <= nav.clientWidth) reader.scrollTop += event.deltaY;
+  }, { passive: true });
+
+  mountCopy(reader.querySelector('[data-at="contact"]'));
+  mountCoinFlip(reader.querySelector('.flip'));
+  mountTerminal(reader.querySelector('.term'), { open, leave: onLeave });
+  mark('about');
+
+  return { el: os, reader, boot, open, isOn, ready: () => mountCharts(reader), focus: () => reader.focus({ preventScroll: true }) };
 }
 
-/* ---- start-up ---- */
-function boot({ quick = false } = {}) {
-  if (api.isOn()) return Promise.resolve();
-  os.classList.remove('off');
-  if (quick || matchMedia('(prefers-reduced-motion: reduce)').matches) return Promise.resolve();
-  os.classList.add('booting');
-  const post = os.querySelector('.post');
-  const lines = ['Subrata CS-28', 'Memory check ........ ok', `Projects found ...... ${projects.length}`, 'Coffee .............. low', 'Starting desktop'];
-  return new Promise((done) => {
-    let i = 0;
-    const finish = () => {
-      clearInterval(timer);
-      os.classList.remove('booting');
-      done();
-    };
-    const timer = setInterval(() => {
-      if (i < lines.length) post.append(Object.assign(document.createElement('p'), { textContent: lines[i++] }));
-      else finish();
-    }, 260);
-    post.addEventListener('click', finish, { once: true });
-  });
-}
-
-/* ---- windows ---- */
-function open(id) {
-  const project = projects.find((p) => p.id === id && !(id in APPS));
-  const app = project ? 'projects' : id;
-  if (!APPS[app]) return;
-  let win = windows.get(app);
-  if (!win) {
-    win = makeWindow(app);
-    windows.set(app, win);
-  }
-  focus(app);
-  if (app === 'projects') win.show(project?.id);
-  history.replaceState(null, '', `#${id}`);
-  focusInside(win);
-}
-
-function focus(app) {
-  for (const w of windows.values()) w.classList.remove('front');
-  const win = windows.get(app);
-  win.classList.add('front');
-  win.style.zIndex = ++top;
-}
-
-// Put the keyboard where it is useful: the command line, the scrolling page, or the window.
-function focusInside(win) {
-  (win.querySelector('#command, .reader') || win.querySelector('.body')).focus({ preventScroll: true });
-}
-
-function close(app) {
-  windows.get(app).remove();
-  windows.delete(app);
-  const next = [...windows.entries()].sort((a, b) => b[1].style.zIndex - a[1].style.zIndex)[0];
-  if (next) focus(next[0]);
-  else history.replaceState(null, '', location.pathname + location.search);
-  if (next) focusInside(next[1]);
-  else os.querySelector(`[data-open="${app}"]`).focus({ preventScroll: true });
-}
-
-function makeWindow(app) {
-  const a = APPS[app];
-  const win = document.createElement('section');
-  win.className = 'window';
-  win.setAttribute('aria-label', a.title);
-  Object.assign(win.style, { width: `${a.w * 100}%`, height: `${a.h * 100}%`, left: `${a.x * 100}%`, top: `${a.y * 100}%` });
-  win.innerHTML = `<header>${icon(app, 16)}<h2>${a.title}</h2>
-      <button type="button" class="max" aria-label="Make ${a.title} bigger or smaller"></button>
-      <button type="button" class="close" aria-label="Close ${a.title}"></button></header>
-    <div class="body" tabindex="-1"></div>`;
-  desk.append(win);
-  a.open(win.querySelector('.body'), win);
-  win.addEventListener('pointerdown', () => focus(app));
-  win.querySelector('.close').addEventListener('click', () => close(app));
-  win.querySelector('.max').addEventListener('click', () => win.classList.toggle('big'));
-
-  const bar = win.querySelector('header');
-  bar.addEventListener('dblclick', (event) => { if (!event.target.closest('button')) win.classList.toggle('big'); });
-  bar.addEventListener('pointerdown', (event) => {
-    if (event.target.closest('button') || win.classList.contains('big') || os.clientWidth < 700) return;
-    const from = { x: event.clientX - win.offsetLeft, y: event.clientY - win.offsetTop };
-    bar.setPointerCapture(event.pointerId);
-    const drag = (e) => {
-      win.style.left = `${Math.min(desk.clientWidth - 90, Math.max(90 - win.offsetWidth, e.clientX - from.x))}px`;
-      win.style.top = `${Math.min(desk.clientHeight - 44, Math.max(0, e.clientY - from.y))}px`;
-    };
-    bar.addEventListener('pointermove', drag);
-    bar.addEventListener('lostpointercapture', () => bar.removeEventListener('pointermove', drag), { once: true });
-  });
-  return win;
-}
-
-/* ---- apps ---- */
-function openAbout(el) {
-  el.innerHTML = `<div class="page">
-    <h3 class="big">Hi, I'm Carlton.</h3>
+/* ---- sections ---- */
+function aboutHtml() {
+  return `<h2>Hi, I'm Carlton.</h2>
     ${about.map((p) => `<p>${p}</p>`).join('')}
-    <div class="actions"><button type="button" class="main" data-open="projects">See projects</button><button type="button" data-open="contact">Get in touch</button></div>
     <h3>What I work with</h3>
-    <dl class="facts">${skills.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>
-  </div>`;
+    <dl class="facts">${skills.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>`;
 }
 
-// One long page of projects. The list on the left stays put, follows the
-// scroll, and jumps to a project when clicked.
-function openProjects(el, win) {
-  el.classList.add('split-view');
-  const groups = [['Data', 'data'], ['Websites', 'web'], ['Games', 'game']];
-  el.innerHTML = `<nav aria-label="Projects">${groups.map(([title, kind]) => `<h3>${title}</h3>${projects.filter((p) => p.kind === kind).map((p) => `
-      <button type="button" data-id="${p.id}">${icon(kind, 32)}<span>${p.name}</span></button>`).join('')}`).join('')}</nav>
-    <div class="reader" tabindex="0" aria-label="All projects">${projects.map((p) => `<article class="page" data-section="${p.id}">${projectHtml(p)}</article>`).join('')}</div>`;
-  const nav = el.querySelector('nav');
-  const reader = el.querySelector('.reader');
-  const sections = [...reader.children];
-  let current = null;
-
-  function mark(id) {
-    if (id === current) return;
-    current = id;
-    for (const b of nav.querySelectorAll('button')) {
-      const on = b.dataset.id === id;
-      b.setAttribute('aria-current', on);
-      if (!on) continue;
-      // Keep the current button in sight without moving anything else.
-      const box = b.getBoundingClientRect();
-      const frame = nav.getBoundingClientRect();
-      if (box.top < frame.top || box.bottom > frame.bottom) nav.scrollTop = b.offsetTop - nav.clientHeight / 2;
-      if (box.left < frame.left || box.right > frame.right) nav.scrollLeft = b.offsetLeft - 16;
-    }
-  }
-  const follow = () => {
-    const line = reader.scrollTop + reader.clientHeight * 0.35;
-    const now = sections.filter((s) => s.offsetTop <= line).pop() || sections[0];
-    if (now.dataset.section === current) return;
-    mark(now.dataset.section);
-    if (win.classList.contains('front')) history.replaceState(null, '', `#${current === 'coinflip' ? 'projects' : current}`);
-  };
-  const jump = (id, smooth) => {
-    const section = sections.find((s) => s.dataset.section === id) || sections[0];
-    reader.scrollTo({ top: section.offsetTop, behavior: smooth && !matchMedia('(prefers-reduced-motion: reduce)').matches ? 'smooth' : 'instant' });
-  };
-
-  mountCharts(reader);
-  mark(projects[0].id);
-  reader.addEventListener('scroll', follow, { passive: true });
-  nav.addEventListener('click', (event) => {
-    const b = event.target.closest('[data-id]');
-    if (b) jump(b.dataset.id, true);
-  });
-  win.show = (id) => { if (id) jump(id, false); };
+function projectsHtml() {
+  return `<h2>Projects</h2>${projects.map((p) => `<article data-at="${p.id}">${projectHtml(p)}</article>`).join('')}`;
 }
 
 function projectHtml(p) {
-  const links = [
-    p.play && '<button type="button" class="main" data-open="coinflip">Play it</button>',
-    p.repo && `<a class="button ${p.play ? '' : 'main'}" href="${p.repo}" ${outside}>View code on GitHub</a>`,
-  ].filter(Boolean).join('');
-  return `<h3 class="big">${p.name}</h3>
+  return `<h3>${p.name}</h3>
     <p class="result">${p.result}</p>
+    ${p.play ? '<div class="flip"></div>' : ''}
     ${p.chart ? chart(p.chart) : ''}
     ${(p.images || []).slice(0, 1).map(picture).join('')}
     ${p.body.map((t) => `<p>${t}</p>`).join('')}
     ${(p.images || []).slice(1).map(picture).join('')}
     <h4>What I did</h4><ul>${p.did.map((t) => `<li>${t}</li>`).join('')}</ul>
     <h4>Made with</h4><p>${p.tools}</p>
-    ${links ? `<div class="actions">${links}</div>` : ''}`;
+    ${p.repo ? `<div class="actions"><a class="button main" href="${p.repo}" ${outside}>View code on GitHub</a></div>` : ''}`;
 }
 
 const picture = (i) => `<figure><img src="./${i.src}" width="${i.w}" height="${i.h}" alt="${i.alt}" loading="lazy" /><figcaption>${i.caption}</figcaption></figure>`;
 
-function openExperience(el) {
-  el.innerHTML = `<div class="page">
-    ${experience.map((e) => `<section class="job"><h3>${e.org}</h3><p>${e.role}, ${e.when}</p><ul>${e.points.map((t) => `<li>${t}</li>`).join('')}</ul>
-      ${e.project ? `<div class="actions"><button type="button" data-project="${e.project}">See the project</button></div>` : ''}</section>`).join('')}
-    <section class="job"><h3>Education</h3><dl class="facts wide">${education.map((e) => `<div><dt>${e.when}</dt><dd><strong>${e.name}</strong><br>${e.link ? `<a href="${e.link}" ${outside}>${e.org}, view certificate</a>` : e.org}</dd></div>`).join('')}</dl></section>
-  </div>`;
+function experienceHtml() {
+  return `<h2>Experience</h2>
+    ${experience.map((e) => `<div class="job"><h3>${e.org}</h3><p>${e.role}, ${e.when}</p><ul>${e.points.map((t) => `<li>${t}</li>`).join('')}</ul></div>`).join('')}
+    <div class="job"><h3>Education</h3><dl class="facts wide">${education.map((e) => `<div><dt>${e.when}</dt><dd><strong>${e.name}</strong><br>${e.link ? `<a href="${e.link}" ${outside}>${e.org}, view certificate</a>` : e.org}</dd></div>`).join('')}</dl></div>`;
 }
 
-function openResume(el) {
-  el.innerHTML = `<div class="page"><div class="actions"><a class="button main" href="./${person.resumePdf}" download>Download PDF</a></div><div class="resume">${resumeHtml()}</div></div>`;
-  el.querySelectorAll('.resume a[href^="http"]').forEach((a) => Object.assign(a, { target: '_blank', rel: 'noopener' }));
+function resumeSection() {
+  return `<h2>Résumé</h2><p>Everything above on one page.</p>
+    <div class="actions"><a class="button main" href="./${person.resumePdf}" download>Download PDF</a><a class="button" href="./resume.html">Read it in the browser</a></div>`;
 }
 
-function openContact(el) {
-  el.innerHTML = `<div class="page"><h3 class="big">Say hello</h3>
+function contactHtml() {
+  return `<h2>Say hello</h2>
     <p>Email is the best way to reach me.</p>
     <p class="email"><a href="mailto:${person.email}">${person.email}</a></p>
-    <div class="actions"><button type="button" class="main copy">Copy email</button><a class="button" href="${person.linkedin}" ${outside}>LinkedIn</a><a class="button" href="${person.github}" ${outside}>GitHub</a></div></div>`;
+    <div class="actions"><button type="button" class="main copy">Copy email</button><a class="button" href="${person.linkedin}" ${outside}>LinkedIn</a><a class="button" href="${person.github}" ${outside}>GitHub</a></div>`;
+}
+
+function mountCopy(el) {
   const copy = el.querySelector('.copy');
   copy.addEventListener('click', async () => {
     try {

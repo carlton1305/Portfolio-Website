@@ -21,15 +21,15 @@ export function mountTerminal(root, { open, leave }) {
     open: ['Open a project, such as open uber', (name) => {
       const p = find(name);
       if (!p) return [name ? `No project called ${name}. Type projects to see them all.` : 'Which one? Type projects to see them all.'];
-      open(p.id === 'coinflip' ? 'coinflip' : p.id);
-      return [`Opening ${p.name}`];
+      open(p.id);
+      return [`Going to ${p.name}`];
     }],
     experience: ['Where I have worked', () => experience.map((e) => `${e.org}, ${e.role.toLowerCase()}, ${e.when}`)],
     education: ['Degree and certificates', () => education.map((e) => `${e.name}, ${e.org}, ${e.when}`)],
     skills: ['What I work with', () => skills.map(([k, v]) => `${k}: ${v}`)],
-    resume: ['Open my résumé', go('resume', 'Opening résumé')],
+    resume: ['Go to my résumé', go('resume', 'Going to the résumé')],
     contact: ['How to reach me', () => [{ text: person.email, href: `mailto:${person.email}` }, { text: 'LinkedIn', href: person.linkedin }, { text: 'GitHub', href: person.github }]],
-    flip: ['Play the coin flip game', go('coinflip', 'Opening coin flip')],
+    flip: ['Play the coin flip game', go('coinflip', 'Going to the coin flip game')],
     clear: ['Clear the screen', () => { log.replaceChildren(); return []; }],
     exit: ['Go back to the desk', () => { leave(); return []; }],
   };
@@ -53,7 +53,7 @@ export function mountTerminal(root, { open, leave }) {
     const [name, ...rest] = text.toLowerCase().split(/\s+/);
     const command = Object.hasOwn(COMMANDS, name) && COMMANDS[name];
     (command ? command[1](rest.join(' ')) : [`${name}: command not found. Type help to see what works.`]).forEach((l) => print(l));
-    root.scrollTop = root.scrollHeight;
+    log.scrollTop = log.scrollHeight;
   });
   input.addEventListener('keydown', (event) => {
     if (event.key !== 'ArrowUp' && event.key !== 'ArrowDown') return;
@@ -61,7 +61,7 @@ export function mountTerminal(root, { open, leave }) {
     at = Math.max(0, Math.min(history.length, at + (event.key === 'ArrowUp' ? -1 : 1)));
     input.value = history[at] || '';
   });
-  root.addEventListener('click', () => { if (!getSelection().toString()) input.focus(); });
+  root.addEventListener('click', () => { if (!getSelection().toString()) input.focus({ preventScroll: true }); });
   print(`${person.name}, ${person.location}`);
   print('Type help to see the commands.');
 }

@@ -34,20 +34,21 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .hud { position: fixed; inset: 0; display: flex; flex-direction: column; justify-content: space-between; padding: clamp(18px, 3.2vw, 44px); pointer-events: none; transition: opacity 0.35s, visibility 0.35s; }
 .hud button, .hud a { pointer-events: auto; }
 .who h1 { margin: 0; font: 400 clamp(46px, 5.1vw, 104px)/0.95 var(--pixel); color: #fff3d6; }
-.who p { margin: 12px 0 0; max-width: 17em; font-size: clamp(16px, 1.35vw, 19px); text-wrap: balance; }
-.start { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 22px; }
+.who p { margin: 12px 0 0; max-width: 15em; font-size: clamp(19px, 1.5vw, 28px); text-wrap: balance; }
+.start { visibility: hidden; display: flex; font-size: 19px; flex-wrap: wrap; align-items: center; gap: 10px 22px; }
 .start p { margin: 0; }
 .start a { color: #fff; padding: 10px 0; text-underline-offset: 4px; }
 .go { padding: 13px 22px; border: 0; background: var(--yellow); color: var(--ink); font: 400 25.2px/1.1 var(--pixel); box-shadow: inset 2px 2px #ffe7a3, inset -2px -2px #c98d12; }
 .go:hover { background: #ffd663; }
 .go:active { box-shadow: inset 2px 2px #c98d12, inset -2px -2px #ffe7a3; }
+.at-desk:not(.sitting) .start { visibility: visible; }
 .sitting .hud, .sitting .labels { opacity: 0; visibility: hidden; }
 
-.labels { position: fixed; inset: 0; pointer-events: none; opacity: 0; transition: opacity 0.35s, visibility 0.35s; }
-.ready:not(.sitting) .labels { opacity: 1; transition-delay: 0s; }
+.labels { position: fixed; inset: 0; pointer-events: none; opacity: 0; visibility: hidden; transition: opacity 0.35s, visibility 0.35s; }
+.at-desk:not(.sitting) .labels { opacity: 1; visibility: visible; }
 .labels button { position: absolute; left: 0; top: 0; width: 44px; height: 44px; padding: 0; border: 0; background: none; pointer-events: auto; }
 .labels button::before { content: ''; position: absolute; left: 17px; bottom: 6px; width: 10px; height: 10px; background: var(--yellow); box-shadow: 0 0 0 3px rgb(29 24 64 / 0.65); transform: rotate(45deg); }
-.labels span { position: absolute; bottom: 30px; left: 50%; translate: -50% 0; padding: 6px 11px; background: #fff3d6; color: var(--ink); font: 500 16px/1.2 var(--text); white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity 0.12s; }
+.labels span { position: absolute; bottom: 30px; left: 50%; translate: -50% 0; padding: 6px 11px; background: #fff3d6; color: var(--ink); font: 500 19px/1.2 var(--text); white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity 0.12s; }
 .labels .flip-left span { left: auto; right: 0; translate: none; }
 .labels .flip-right span { left: 0; translate: none; }
 .labels button:is(:hover, :focus-visible, .on) span { opacity: 1; }

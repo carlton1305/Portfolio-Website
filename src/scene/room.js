@@ -153,7 +153,7 @@ export function createRoom(stage, osElement, { onPick }) {
     poses.room = { pos: look.clone().addScaledVector(dir, dist), look };
 
     // Screen: straight on, with the monitor's frame still in view.
-    const d = Math.max(SCREEN.h / 0.9, SCREEN.w / 0.93 / aspect) / (2 * tan);
+    const d = Math.max(SCREEN.h / 0.95, SCREEN.w / 0.95 / aspect) / (2 * tan);
     poses.screen = { pos: centre.clone().add(new THREE.Vector3(0, 0, d)), look: centre.clone() };
 
     // The HTML is laid out at the size it has when you sit at the screen,
@@ -175,7 +175,7 @@ export function createRoom(stage, osElement, { onPick }) {
     at.look.copy(poses[mode].look);
   }
 
-  function go(next, instant = false) {
+  function go(next, { instant = false, time = 1500 } = {}) {
     if (next === mode && !move) return Promise.resolve();
     mode = next;
     if (reduced.matches || instant) {
@@ -187,7 +187,7 @@ export function createRoom(stage, osElement, { onPick }) {
     }
     move?.done();
     return new Promise((done) => {
-      move = { from: { pos: at.pos.clone(), look: at.look.clone() }, start: performance.now(), time: 1500, done };
+      move = { from: { pos: at.pos.clone(), look: at.look.clone() }, start: performance.now(), time, done };
       wake();
     });
   }
