@@ -119,9 +119,12 @@ export function createRoom(stage, osElement, { onPick }) {
   holder.className = 'crt';
   const osObject = new CSS3DObject(holder);
   cssScene.add(osObject);
+  // This scene is measured in CSS pixels instead of room units. Shrinking the
+  // page to room units makes browsers draw the text cursor as a wide block.
+  const cssCamera = new THREE.PerspectiveCamera();
+  let pxPerUnit = 1;
   scene.updateMatrixWorld(true);
   const centre = computer.screen.getWorldPosition(new THREE.Vector3());
-  osObject.position.copy(centre);
 
   /* ---- camera ---- */
   const poses = { room: null, screen: null };
@@ -158,14 +161,14 @@ export function createRoom(stage, osElement, { onPick }) {
 
     // The HTML is laid out at the size it has when you sit at the screen,
     // so its text is drawn at 1:1 and stays sharp.
-    const pxPerUnit = height / (2 * d * tan);
-    let w = Math.round(SCREEN.w * pxPerUnit);
-    fullscreen = w < 760 || SCREEN.h * pxPerUnit < 480;
+    let w = Math.round((SCREEN.w * height) / (2 * d * tan));
+    fullscreen = w < 760 || (w * SCREEN.h) / SCREEN.w < 480;
     if (fullscreen) w = Math.max(w, 900);
     const h = Math.round((w * SCREEN.h) / SCREEN.w);
     holder.style.width = `${w}px`;
     holder.style.height = `${h}px`;
-    osObject.scale.setScalar(SCREEN.w / w);
+    pxPerUnit = w / SCREEN.w;
+    osObject.position.copy(centre).multiplyScalar(pxPerUnit);
     if (!move) settle();
     render();
   }
@@ -257,7 +260,10 @@ export function createRoom(stage, osElement, { onPick }) {
     camera.lookAt(at.look);
     camera.updateMatrixWorld();
     renderer.render(scene, camera);
-    css.render(cssScene, camera);
+    cssCamera.copy(camera);
+    cssCamera.position.multiplyScalar(pxPerUnit);
+    cssCamera.updateMatrixWorld();
+    css.render(cssScene, cssCamera);
     for (const f of afterRender) f();
   }
   function frame(now) {
