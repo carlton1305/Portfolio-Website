@@ -186,6 +186,29 @@ export const projects = [
     repo: 'https://github.com/carlton1305/paperfolio',
   },
   {
+    id: 'postgame',
+    name: 'Postgame',
+    kind: 'web',
+    year: '2026',
+    result: 'A free chess game review: paste a link and see where the game was won and lost.',
+    body: [
+      'Paste a Chess.com or Lichess link, or the moves themselves. The Stockfish chess engine checks every position on your own device, so there is no account and no limit on reviews.',
+      'Each move gets a label from Brilliant to Blunder, and a coach explains the ones that mattered. You can retry a mistake or play on from any position. The accuracy and game rating scores are estimates.',
+    ],
+    did: [
+      'Ran several copies of the engine side by side to shorten the wait',
+      'Labelled moves by how much each one lowered the chance of winning',
+      'Fitted the accuracy score to 33 games reviewed by Chess.com, to within about 2.7 points on games left out of the fit',
+    ],
+    tools: 'JavaScript, HTML, CSS, Stockfish (WebAssembly), Web Workers, Chess.com and Lichess APIs',
+    images: [
+      { src: 'img/postgame-summary.webp', w: 1500, h: 1000, alt: 'Postgame summary with a chessboard, a graph of the game, accuracy scores and a count of each kind of move', caption: 'The review of a famous game, Paul Morphy at the Paris Opera in 1858' },
+      { src: 'img/postgame-coach.webp', w: 1500, h: 1000, alt: 'Postgame coach explaining a queen sacrifice labelled brilliant, beside the board and move list', caption: 'The coach on the queen sacrifice that ends it' },
+    ],
+    site: 'https://postgame-rho.vercel.app/',
+    repo: 'https://github.com/carlton1305/postgame',
+  },
+  {
     id: 'ieye',
     name: 'iEye eyewear store',
     kind: 'web',
