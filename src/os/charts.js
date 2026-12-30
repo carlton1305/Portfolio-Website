@@ -56,11 +56,18 @@ const flow = (left, right, mid, store) => `<div class="flow">
   <div><strong>${left[0]}</strong><span>${left[1]}</span></div><div><strong>${right[0]}</strong><span>${right[1]}</span></div>
   <div class="mid">${mid}</div><div class="db">${store}</div></div>`;
 
+// Confusion matrix: the diagonal is right, the rest are misses.
+const matrix = (columns, rows) => `<div class="matrix" role="table" aria-label="Confusion matrix">
+    <div role="row"><span></span>${columns.map((c) => `<span role="columnheader">${c}</span>`).join('')}</div>
+    ${rows.map(([name, ...cells], r) => `<div role="row"><span role="rowheader">${name}</span>${cells.map((n, c) => `<b role="cell"${r === c ? '' : ' class="miss"'}>${n}</b>`).join('')}</div>`).join('')}</div>`;
+
 const CHARTS = {
-  fraud: () => figure('Results on 2,386 emails the model had not seen', `<div class="matrix" role="table" aria-label="Confusion matrix">
-    <div role="row"><span></span><span role="columnheader">Called real</span><span role="columnheader">Called fraud</span></div>
-    <div role="row"><span role="rowheader">Real email</span><b role="cell">1,347</b><b role="cell" class="miss">2</b></div>
-    <div role="row"><span role="rowheader">Fraud email</span><b role="cell" class="miss">31</b><b role="cell">1,006</b></div></div>`),
+  fraud: () => figure('Results on 2,386 emails the model had not seen', matrix(['Called real', 'Called fraud'], [
+    ['Real email', '1,347', '2'], ['Fraud email', '31', '1,006'],
+  ])),
+  alzheimers: () => figure('Results on 101 people the model had not seen', matrix(['Called healthy', 'Called impaired'], [
+    ['Healthy', '66', '7'], ['Impaired', '9', '19'],
+  ])),
   stocks: () => figure('Average yearly return against volatility, 2020 to 2026', '<div data-draw="scatter"></div>') +
     figure('Largest fall from a peak', bars([...STOCKS].sort((a, b) => b[3] - a[3]).map(([n, , , d]) => [n, d, `−${d.toFixed(1)}%`, n === 'NVDA']), 100)),
   oas: () => figure('Share of each group not in the labour force', '<div data-draw="slope"></div>'),

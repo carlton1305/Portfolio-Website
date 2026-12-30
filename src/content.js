@@ -159,6 +159,28 @@ export const projects = [
     repo: 'https://github.com/carlton1305/postgame',
   },
   {
+    id: 'alzheimers',
+    name: "Alzheimer's biomarkers",
+    kind: 'data',
+    year: '2026',
+    result: 'Of 130 possible predictors of cognitive impairment, 17 were enough for a test AUC of 0.86.',
+    body: [
+      'A STAT 301 group project, built with three classmates. We used spinal fluid proteins, APOE genotype, age and sex from 333 volunteers to predict who was clinically impaired. LASSO logistic regression chose which measurements to keep.',
+      'Tau protein was by far the strongest predictor. Genotype and age were not selected, so they added little once the proteins were known. The model missed 9 of the 28 impaired people in the test set, so it is not ready for diagnosis.',
+    ],
+    did: [
+      'Recoded genotype as a count of E4 alleles, because some genotypes had as few as two people',
+      'Chose the LASSO penalty with 10-fold cross-validation on the training set only',
+      'Tested the final model once on 101 held-out participants, with a 95% confidence interval of 0.78 to 0.94 for the AUC',
+    ],
+    tools: 'R, tidyverse, glmnet, pROC, caret',
+    chart: 'alzheimers',
+    images: [
+      { src: 'img/alzheimers-predictors.webp', w: 1320, h: 960, alt: 'Chart of the 17 selected predictors by standardized coefficient. Tau is the largest at about 1.4, and Cystatin C is the most negative at about -0.8', caption: 'The 17 predictors LASSO kept. Right of zero means higher odds of impairment' },
+    ],
+    repo: 'https://github.com/carlton1305/AD_biomakers_tbl_df',
+  },
+  {
     id: 'life',
     name: 'Life expectancy model',
     kind: 'data',
