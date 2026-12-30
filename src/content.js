@@ -348,7 +348,7 @@ export const resumeProjects = [
   ] },
   { id: 'bcjobs', title: 'BC Job Market Analysis (SQL, BigQuery, Python)', type: 'Personal project', points: [
     'Cleaned a 292,320-row Statistics Canada table in BigQuery and wrote the SQL comparing job vacancy rates and offered wage growth across 19 BC industries.',
-    'Found only a weak link between the two (correlation 0.22), and turned the results into three hiring recommendations.',
+    'Found only a weak link between the two (correlation 0.22), and turned the results into charts and three hiring recommendations.',
   ] },
   { id: 'oas', title: 'Causal Effect of Old Age Security on Labour Supply (R)', type: 'Course project', points: [
     'Estimated whether pension eligibility at 65 leads Canadians to leave the workforce, using a difference-in-differences style model on 1,524 people aged 60–69 from the 2021 Census.',
