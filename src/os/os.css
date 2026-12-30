@@ -79,6 +79,7 @@ nav .sub { display: none; }
 .bars i { position: relative; height: 1.1em; }
 .bars b { display: block; height: 100%; background: var(--indigo); border-radius: 0 4px 4px 0; }
 .bars b.hot { background: #e2492f; }
+.bars b.mean { background: #8f86b3; }
 .bars strong { text-align: right; font-variant-numeric: tabular-nums; }
 .bars.split i::before { content: ''; position: absolute; left: 62%; top: -5px; bottom: -5px; width: 1px; background: #8f86b3; }
 .bars.split b { position: absolute; }

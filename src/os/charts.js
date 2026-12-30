@@ -5,7 +5,7 @@ const HOT = '#e2492f';
 
 const figure = (caption, html) => `<figure class="chart"><figcaption>${caption}</figcaption>${html}</figure>`;
 const bars = (rows, max) => `<div class="bars">${rows.map(([name, value, text, hot]) => `
-  <div><span>${name}</span><i><b class="${hot ? 'hot' : ''}" style="width:${(value / max) * 100}%"></b></i><strong>${text}</strong></div>`).join('')}</div>`;
+  <div><span>${name}</span><i><b class="${hot === true ? 'hot' : hot || ''}" style="width:${(value / max) * 100}%"></b></i><strong>${text}</strong></div>`).join('')}</div>`;
 
 const STOCKS = [
   // name, volatility, return, maximum drawdown
@@ -67,6 +67,10 @@ const CHARTS = {
   life: () => figure('Estimated change in life expectancy, in years, for one more unit of each factor. GDP was not significant at the 5% level.', `<div class="bars split">${[
     ['Year of schooling', 1.79], ['Log of GDP per person', 0.51], ['BMI point', 0.16], ['Litre of alcohol', -0.46], ['Developing country', -3.32],
   ].map(([n, v]) => `<div><span>${n}</span><i><b class="${n === 'Year of schooling' ? 'hot' : ''}" style="${v > 0 ? `left:62%;width:${v * 17}%` : `right:38%;width:${-v * 17}%`}"></b></i><strong>${v > 0 ? '+' : '−'}${Math.abs(v).toFixed(2)}</strong></div>`).join('')}</div>`),
+  bcjobs: () => figure('Job vacancy rate, average of Q4 2025 to Q3 2026. Red marks industries where pay offers rose more slowly than the BC average.', bars([
+    ['Hotels and restaurants', 5.42], ['Other services', 4.33], ['Agriculture and forestry', 3.88], ['Admin and support', 3.63],
+    ['Health care', 3.63, true], ['Transportation', 3.58, true], ['Construction', 3.48, true], ['BC average', 3.23, 'mean'],
+  ].map(([n, v, slow]) => [n, v, `${v.toFixed(2)}%`, slow]), 6)),
   minecraft: () => figure('Hours played by amateur players', bars([['Average player', 5.9, '5.9 h'], ['Model error (RMSPE)', 13.5, '13.5 h', true]], 16)),
   ieye: () => figure('How the store fits together', flow(['Customers', 'Browse, order, pay'], ['Staff', 'Products, promotions, orders'], 'PHP storefront and admin', 'MySQL')),
 };
