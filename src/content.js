@@ -14,6 +14,7 @@ export const person = {
 export const about = [
   'I study Statistics at the University of British Columbia, with a concentration in Economics. I expect to graduate in 2028.',
   'Most of my projects start with a question and a messy dataset: when New York takes cabs, which emails are scams, whether a pension makes people stop working. I take them from raw data to a model or dashboard, and I report the result even when the answer is "no effect".',
+  'I work part-time as a machine learning engineer at Athla Labs, preparing video data that trains robots on real-world tasks.',
   'I also build for the web. In summer 2026 I was a full-stack developer on iEye, an eyewear store in PHP and MySQL.',
 ];
 
@@ -292,12 +293,23 @@ export const projects = [
 // notOnResume: shown on the site but left off the résumé page
 export const experience = [
   {
+    org: 'Athla Labs',
+    role: 'Machine learning engineer (part-time)',
+    when: 'Dec 2026 to present',
+    points: [
+      'Collect and curate video data used to train robots on real-world tasks.',
+      'Prepare raw footage for model training through cleaning, labeling, and organizing.',
+      'Check data quality and variety across tasks, environments, and camera angles.',
+      'Work with the team to refine what data is collected based on training needs.',
+    ],
+  },
+  {
     org: 'iEye',
     role: 'Full-stack developer',
     when: 'Jun 2026 to Aug 2026',
     points: [
       'Built a full-stack e-commerce platform in PHP and MySQL, with a customer-facing storefront and an admin dashboard for managing products, inventory, and orders.',
-      'Designed a normalized relational database schema and wrote the SQL queries behind products, orders, and user accounts.',
+      'Designed a normalized relational database and wrote the SQL behind products, orders, and user accounts.',
       'Gathered requirements from stakeholders, translated business needs into technical features, and delivered regular progress updates to keep development on schedule.',
       'Coordinated with a team of 3 developers in Git, managing branches and resolving merge conflicts.',
     ],
@@ -330,13 +342,13 @@ export const resumeProjects = [
     'Implemented secure accounts with hashed passwords, emailed one-time codes, and rate limiting.',
   ] },
   { id: 'uber', title: 'Uber Data Engineering & Analytics Pipeline (ETL, Cloud, BI)', type: 'Personal project', points: [
-    'Designed an ETL pipeline that turns 100,000 raw NYC TLC trip records into a star schema with seven dimension tables.',
+    'Designed an ETL pipeline that turns 100,000 raw NYC TLC trip records into a star schema with seven dimensions.',
     'Orchestrated it with Mage AI on a Google Compute Engine VM, moving data from Cloud Storage into BigQuery.',
     'Built a live Tableau dashboard showing hourly ride demand, revenue by vendor, and pickup concentration.',
   ] },
   { id: 'bcjobs', title: 'BC Job Market Analysis (SQL, BigQuery, Python)', type: 'Personal project', points: [
     'Cleaned a 292,320-row Statistics Canada table in BigQuery and wrote the SQL comparing job vacancy rates and offered wage growth across 19 BC industries.',
-    'Found only a weak link between the two (correlation 0.22), and turned the results into charts and three hiring recommendations.',
+    'Found only a weak link between the two (correlation 0.22), and turned the results into three hiring recommendations.',
   ] },
   { id: 'oas', title: 'Causal Effect of Old Age Security on Labour Supply (R)', type: 'Course project', points: [
     'Estimated whether pension eligibility at 65 leads Canadians to leave the workforce, using a difference-in-differences style model on 1,524 people aged 60–69 from the 2021 Census.',
