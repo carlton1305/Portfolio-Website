@@ -53,6 +53,28 @@ export const projects = [
     repo: 'https://github.com/carlton1305/Uber-Data-Engineering-Analysis',
   },
   {
+    id: 'bcjobs',
+    name: 'BC job market analysis',
+    kind: 'data',
+    year: '2026',
+    result: 'BC restaurants and hotels struggle most to hire, even though their pay offers rose faster than average.',
+    body: [
+      'I used Statistics Canada job vacancy data from 2015 to 2026 to ask which BC industries struggle most to hire, and whether they are raising pay faster. Seven of the 19 industries compared have a vacancy rate above the BC average.',
+      'The link between vacancies and wage growth is weak, with a correlation of 0.22. Health care has the most open jobs, about 13,900, and its pay offers only just kept up with prices over ten years.',
+    ],
+    did: [
+      'Cleaned a 292,320-row table in BigQuery and dropped the least reliable estimates',
+      'Wrote the SQL to rank industries by vacancy rate and compare their wage growth with the BC average',
+      'Turned the findings into three recommendations for a workforce planner, with the limits written down',
+    ],
+    tools: 'SQL, BigQuery, Python, pandas, Matplotlib',
+    chart: 'bcjobs',
+    images: [
+      { src: 'img/bcjobs-pay.webp', w: 1615, h: 1190, alt: 'Scatter chart of vacancy rate against offered wage growth for 19 BC industries, split by the BC average on each', caption: 'All 19 industries. The hard-to-fill ones, on the right, are split on pay' },
+    ],
+    repo: 'https://github.com/carlton1305/BC-Job-Market-Analysis',
+  },
+  {
     id: 'paperfolio',
     name: 'Paperfolio',
     kind: 'web',
@@ -290,13 +312,13 @@ export const resumeProjects = [
     'Orchestrated it with Mage AI on a Google Compute Engine VM, moving data from Cloud Storage into BigQuery.',
     'Built a live Tableau dashboard showing hourly ride demand, revenue by vendor, and pickup concentration.',
   ] },
+  { id: 'bcjobs', title: 'BC Job Market Analysis (SQL, BigQuery, Python)', type: 'Personal project', points: [
+    'Cleaned a 292,320-row Statistics Canada table in BigQuery and wrote the SQL comparing job vacancy rates and offered wage growth across 19 BC industries.',
+    'Found only a weak link between the two (correlation 0.22), and turned the results into charts and three hiring recommendations.',
+  ] },
   { id: 'oas', title: 'Causal Effect of Old Age Security on Labour Supply (R)', type: 'Course project', points: [
     'Estimated whether pension eligibility at 65 leads Canadians to leave the workforce, using a difference-in-differences style model on 1,524 people aged 60–69 from the 2021 Census.',
     'Found no statistically significant effect and documented the identifying assumptions and data limits.',
-  ] },
-  { id: 'life', title: 'Global Life Expectancy Regression Model (R)', type: 'Group course project', points: [
-    'Modelled life expectancy across 134 countries with multiple linear regression, explaining 68.9% of the variation.',
-    'Selected the model using best subset selection and F-tests, and checked residuals, collinearity, and influential points.',
   ] },
   { id: 'fraud', title: 'Email Fraud Detection (TF-IDF + Logistic Regression)', type: 'Personal project', points: [
     'Built a text classifier with scikit-learn that reached 98.6% accuracy on 2,386 held-out emails.',
